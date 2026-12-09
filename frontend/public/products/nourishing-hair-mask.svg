@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad14" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdf4ff"/><stop offset="100%" stop-color="#fae8ff"/></linearGradient>
+    <linearGradient id="tubGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient>
+  </defs>
+  <rect width="300" height="300" rx="16" fill="url(#bgGrad14)"/>
+  <!-- Tub Lid -->
+  <rect x="80" y="90" width="140" height="30" rx="6" fill="#d97706" stroke="#b45309" stroke-width="1.5"/>
+  <!-- Tub Body -->
+  <path d="M 85 120 L 95 220 Q 150 235 205 220 L 215 120 Z" fill="url(#tubGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Label -->
+  <rect x="100" y="145" width="100" height="60" rx="6" fill="#ffffff" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.06))"/>
+  <text x="150" y="168" font-family="-apple-system, sans-serif" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">ARGAN OIL</text>
+  <text x="150" y="182" font-family="-apple-system, sans-serif" font-size="8" font-weight="bold" fill="#d97706" text-anchor="middle">HAIR MASK</text>
+</svg>

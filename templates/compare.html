@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Deals — Fairlytics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1 class="page-title">Compare Product Pricing</h1>
+        <p class="page-subtitle">Select a product to inspect simulated listings across Amazon, Flipkart, Nykaa, Myntra, Meesho, and Ajio.</p>
+    </div>
+</div>
+
+<div class="card selector-card">
+    <form method="POST" action="{{ url_for('compare') }}" class="compare-form">
+        <div class="form-row">
+            <div class="form-group flex-grow">
+                <label for="product_select">Choose Product</label>
+                <select name="product_name" id="product_select" class="form-control" required>
+                    <option value="" disabled {% if not selected_product %}selected{% endif %}>-- Select a Product to Analyze --</option>
+                    {% for p in products %}
+                    <option value="{{ p }}" {% if selected_product == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group form-action">
+                <button type="submit" class="btn btn-primary btn-compare">
+                    <span>Validate &amp; Compare</span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if results is not none %}
+    {% if results %}
+        <!-- Best Deal Highlight Card -->
+        {% if best_deal %}
+        <div class="card best-deal-card {% if best_deal.verdict == 'Genuine' %}deal-genuine{% else %}deal-warning{% endif %}">
+            <div class="best-deal-badge-tag">
+                {% if best_deal.verdict == 'Genuine' %}
+                    &#9733; Recommended Genuine Best Deal
+                {% else %}
+                    &#9888; Lowest Price Listing (No Genuine Discounts Found)
+                {% endif %}
+            </div>
+            <div class="best-deal-body">
+                <div class="best-deal-main">
+                    <div class="best-deal-product-meta">
+                        <span class="category-badge">{{ best_deal.category }}</span>
+                        <h2 class="best-deal-name">{{ best_deal.product_name }}</h2>
+                    </div>
+                    <div class="best-deal-platform-info">
+                        Available on <span class="platform-name font-bold">{{ best_deal.platform }}</span>
+                    </div>
+                    {% if best_deal.note %}
+                    <div class="deal-warning-note">
+                        <span class="warning-icon">&#9888;</span>
+                        <span>{{ best_deal.note }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="best-deal-pricing">
+                    <div class="price-display">
+                        <span class="currency">&#8377;</span>
+                        <span class="deal-price">{{ "%.2f"|format(best_deal.price) }}</span>
+                    </div>
+                    <div class="mrp-display">
+                        <span class="mrp-strikethrough">MRP: &#8377;{{ "%.2f"|format(best_deal.mrp) }}</span>
+                        <span class="discount-pill">({{ "%.1f"|format(best_deal.discount_pct) }}% OFF)</span>
+                    </div>
+                    <div class="authenticity-tag">
+                        <span class="badge badge-{{ best_deal.verdict|lower }}">{{ best_deal.verdict }} Deal</span>
+                    </div>
+                </div>
+            </div>
+            <div class="best-deal-reason">
+                <strong>Analysis:</strong> {{ best_deal.reason }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Comparison Table Card -->
+        <div class="card table-card">
+            <div class="card-header-flex">
+                <h3 class="section-title">All Marketplace Listings ({{ results|length }} Platforms)</h3>
+                <span class="info-note">Sorted by selling price (lowest to highest)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Platform</th>
+                            <th>Selling Price</th>
+                            <th>Listed MRP</th>
+                            <th>Discount</th>
+                            <th>MRP Multiple</th>
+                            <th>Authenticity Verdict</th>
+                            <th>Analysis Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in results %}
+                        <tr class="{% if best_deal and item.platform == best_deal.platform and item.price == best_deal.price %}highlight-row{% endif %}">
+                            <td>
+                                <span class="platform-badge platform-{{ item.platform|lower }}">{{ item.platform }}</span>
+                                {% if best_deal and item.platform == best_deal.platform and item.price == best_deal.price %}
+                                    <span class="mini-tag">Best Pick</span>
+                                {% endif %}
+                            </td>
+                            <td class="font-bold text-price">&#8377;{{ "%.2f"|format(item.price) }}</td>
+                            <td class="text-muted">&#8377;{{ "%.2f"|format(item.mrp) }}</td>
+                            <td>
+                                <span class="discount-value">{{ "%.1f"|format(item.discount_pct) }}%</span>
+                            </td>
+                            <td>{{ "%.2f"|format(item.mrp_multiple) }}x</td>
+                            <td>
+                                <span class="badge badge-{{ item.verdict|lower }}">
+                                    {% if item.verdict == 'Genuine' %}&#10003;{% else %}&#10007;{% endif %}
+                                    {{ item.verdict }}
+                                </span>
+                            </td>
+                            <td class="text-reason">{{ item.reason }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <div class="empty-state-icon">&#128269;</div>
+            <h3>No Listings Found</h3>
+            <p>No platform listings found for the selected product: <strong>{{ selected_product }}</strong>.</p>
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

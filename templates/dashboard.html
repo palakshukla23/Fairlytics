@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Marketplace Dashboard — Fairlytics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1 class="page-title">Marketplace Pricing Dashboard</h1>
+        <p class="page-subtitle">Cross-platform overview of pricing integrity, discount authenticity, and genuine product deals.</p>
+    </div>
+</div>
+
+<!-- 3 Stat Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon-wrapper icon-total">&#128451;</div>
+        <div class="stat-info">
+            <span class="stat-label">Total Listings Tracked</span>
+            <span class="stat-value">{{ stats.total_listings }}</span>
+            <span class="stat-subtext">Across 6 e-commerce platforms</span>
+        </div>
+    </div>
+
+    <div class="stat-card stat-genuine">
+        <div class="stat-icon-wrapper icon-genuine">&#10004;</div>
+        <div class="stat-info">
+            <span class="stat-label">Genuine Discounts</span>
+            <span class="stat-value">{{ stats.genuine_count }}</span>
+            <span class="stat-subtext">
+                {% if stats.total_listings > 0 %}
+                    {{ "%.1f"|format((stats.genuine_count / stats.total_listings) * 100) }}% authentic pricing
+                {% else %}
+                    0%
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <div class="stat-card stat-suspicious">
+        <div class="stat-icon-wrapper icon-suspicious">&#9888;</div>
+        <div class="stat-info">
+            <span class="stat-label">Suspicious / Fake Discounts</span>
+            <span class="stat-value">{{ stats.suspicious_count }}</span>
+            <span class="stat-subtext">
+                {% if stats.total_listings > 0 %}
+                    {{ "%.1f"|format((stats.suspicious_count / stats.total_listings) * 100) }}% inflated MRP detected
+                {% else %}
+                    0%
+                {% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Per-Product Summary Table -->
+<div class="card table-card">
+    <div class="card-header-flex">
+        <h3 class="section-title">Product Deal Summaries</h3>
+        <span class="info-note">Calculated optimal deals and platform recommendations</span>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Listings Count</th>
+                    <th>Best Price</th>
+                    <th>Best Platform</th>
+                    <th>Deal Authenticity</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in product_summaries %}
+                <tr>
+                    <td class="font-bold">{{ item.product_name }}</td>
+                    <td><span class="category-badge">{{ item.category }}</span></td>
+                    <td>{{ item.listings_count }} platforms</td>
+                    <td class="text-price font-bold">
+                        {% if item.best_price %}
+                            &#8377;{{ "%.2f"|format(item.best_price) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.best_platform %}
+                            <span class="platform-badge platform-{{ item.best_platform|lower }}">{{ item.best_platform }}</span>
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.is_best_genuine %}
+                            <span class="badge badge-genuine">&#10003; Genuine Deal</span>
+                        {% else %}
+                            <span class="badge badge-suspicious">&#9888; Unverified / Warning</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('compare') }}" style="display:inline;">
+                            <input type="hidden" name="product_name" value="{{ item.product_name }}">
+                            <button type="submit" class="btn btn-sm btn-outline">Analyze &rarr;</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

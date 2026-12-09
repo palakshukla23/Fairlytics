@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fairlytics — Intelligent Dynamic Pricing & Discount Authenticity{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <a href="{{ url_for('compare') if is_logged_in else url_for('login') }}" class="brand-link">
+                    <span class="brand-icon">&#128202;</span>
+                    <span class="brand-title">Fairlytics</span>
+                </a>
+                <span class="brand-tagline">AI Discount Authenticity</span>
+            </div>
+            {% if is_logged_in %}
+            <nav class="nav-links">
+                <a href="{{ url_for('compare') }}" class="nav-link {% if request.path == url_for('compare') %}active{% endif %}">Compare Deals</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.path == url_for('dashboard') %}active{% endif %}">Dashboard</a>
+                <div class="user-pill">
+                    <span class="user-icon">&#128100;</span>
+                    <span class="username">{{ current_username }}</span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="nav-link btn-logout">Logout</a>
+            </nav>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                    <div class="flash-alert flash-{{ category }}">
+                        <span class="flash-icon">
+                            {% if category == 'success' %}&#10003;
+                            {% elif category == 'error' %}&#9888;
+                            {% elif category == 'warning' %}&#9888;
+                            {% else %}&#8505;{% endif %}
+                        </span>
+                        <span class="flash-text">{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container footer-content">
+            <p>&copy; Fairlytics &mdash; Intelligent Dynamic Pricing &amp; Fake Discount Detection System.</p>
+        </div>
+    </footer>
+</body>
+</html>
